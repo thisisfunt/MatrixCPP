@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "Line.h"
 #include "Params.h"
@@ -43,6 +44,12 @@ private:
     // Создаёт новую линию с выбранной строкой и цветом.
     std::unique_ptr<Line> CreateLine();
 
+    // Формирует случайные моменты запуска линий на одну секунду.
+    void CreateSpawnSchedule();
+
+    // Запускает линии, время которых уже наступило.
+    bool SpawnDueLines(std::chrono::steady_clock::time_point now);
+
     // Ожидает следующего шага анимации.
     bool WaitForNextStep(std::chrono::steady_clock::time_point& nextTick);
 
@@ -54,5 +61,8 @@ private:
 
     AppParams m_params;
     RandomGenerator m_rng;
-    std::unique_ptr<Line> m_line;
+    std::vector<std::unique_ptr<Line>> m_lines;
+    std::vector<int> m_spawnOffsets;
+    std::size_t m_nextSpawnIndex = 0;
+    std::chrono::steady_clock::time_point m_cycleStart;
 };

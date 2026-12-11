@@ -3,11 +3,14 @@
 #pragma once
 
 struct AppParams {
+    int frequency = 1;
     int speed = 1;
     int length = 1;
     bool epilepsyMode = false;
 };
 
+inline constexpr int kMinFrequency = 1;
+inline constexpr int kMaxFrequency = 30;
 inline constexpr int kMinSpeed = 1;
 inline constexpr int kMaxSpeed = 30;
 inline constexpr int kMinLength = 1;
