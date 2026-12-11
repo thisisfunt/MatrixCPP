@@ -7,6 +7,7 @@
 #include "Params.h"
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include <conio.h>
 #include <windows.h>
@@ -16,6 +17,9 @@ std::atomic<bool> g_exitRequested{false};
 HANDLE g_outputHandle = INVALID_HANDLE_VALUE;
 short g_windowOffsetX = 0;
 short g_windowOffsetY = 0;
+ConsoleSize g_frameSize{0, 0};
+std::vector<CHAR_INFO> g_frame;
+bool g_buildingFrame = false;
 WORD g_currentAttribute = static_cast<WORD>((static_cast<WORD>(ConsoleColor::Black) << 4) |
                                             static_cast<WORD>(ConsoleColor::LightGray));
 
@@ -146,6 +150,15 @@ void Console::GotoXY(short x, short y) {
 }
 
 void Console::PutCharAt(short x, short y, char ch, ConsoleColor color) {
+    if (g_buildingFrame) {
+        if (x >= 0 && y >= 0 && x < g_frameSize.width && y < g_frameSize.height) {
+            CHAR_INFO& cell = g_frame[static_cast<std::size_t>(y) * g_frameSize.width + x];
+            cell.Char.AsciiChar = ch;
+            cell.Attributes = static_cast<WORD>(color);
+        }
+        return;
+    }
+
     const HANDLE handle = GetCachedHandle();
     if (handle == INVALID_HANDLE_VALUE || handle == nullptr) {
         return;
@@ -159,6 +172,25 @@ void Console::PutCharAt(short x, short y, char ch, ConsoleColor color) {
     GotoXY(x, y);
     DWORD written = 0;
     WriteConsoleA(handle, &ch, 1, &written, nullptr);
+}
+
+void Console::BeginFrame(const ConsoleSize& size) {
+    g_frameSize = size;
+    CHAR_INFO blank{};
+    blank.Char.AsciiChar = ' ';
+    blank.Attributes = static_cast<WORD>(ConsoleColor::LightGray);
+    g_frame.assign(static_cast<std::size_t>(size.width) * size.height, blank);
+    g_buildingFrame = true;
+}
+
+bool Console::PresentFrame() {
+    g_buildingFrame = false;
+    const COORD bufferSize{g_frameSize.width, g_frameSize.height};
+    const COORD origin{0, 0};
+    SMALL_RECT region{g_windowOffsetX, g_windowOffsetY,
+                      static_cast<short>(g_windowOffsetX + g_frameSize.width - 1),
+                      static_cast<short>(g_windowOffsetY + g_frameSize.height - 1)};
+    return WriteConsoleOutputA(GetCachedHandle(), g_frame.data(), bufferSize, origin, &region) != FALSE;
 }
 
 void Console::Clear() {

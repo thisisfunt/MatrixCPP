@@ -1,26 +1,31 @@
-// Класс линии, которая ползёт по экрану слева направо.
+// Линия движется слева направо и может терять символы при взрывах.
 
 #pragma once
 
-#include <vector>
+#include <deque>
+#include <optional>
 
-#include "ConsoleColor.h"
+#include "Figure.h"
 #include "RandomGenerator.h"
 #include "Symbol.h"
 
-class Line final {
+struct ExplosionOrigin {
+    short x;
+    short y;
+};
+
+class Line final : public Figure {
 public:
-    // Создаёт линию заданной длины и цвета.
     Line(int length, short axisRow, short fieldWidth, ConsoleColor color, RandomGenerator& rng);
 
-    // Выполняет один шаг движения линии.
-    void Crawl();
-
-    // Возвращает true, если линия полностью ушла за правую границу.
+    // Возвращает центр взрыва, если он произошёл на этом шаге.
+    std::optional<ExplosionOrigin> Crawl(int explosionProbability);
     [[nodiscard]] bool IsFinished() const noexcept;
 
+    void Draw(const ConsoleSize& size) const override;
+    void Erase(const ConsoleSize& size) const override;
+
 private:
-    // Возвращает строку символа для колонки по формуле зигзага.
     [[nodiscard]] short RowForColumn(short column) const noexcept;
 
     int m_length;
@@ -29,5 +34,5 @@ private:
     ConsoleColor m_color;
     int m_step;
     RandomGenerator& m_rng;
-    std::vector<Symbol> m_symbols;
+    std::deque<Symbol> m_symbols;
 };

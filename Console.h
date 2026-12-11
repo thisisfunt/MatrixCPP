@@ -37,6 +37,10 @@ public:
     // Выводит один символ в указанной позиции с нужным цветом.
     static void PutCharAt(short x, short y, char ch, ConsoleColor color);
 
+    // Собирает кадр в памяти и выводит его одним вызовом.
+    static void BeginFrame(const ConsoleSize& size);
+    static bool PresentFrame();
+
     // Очищает окно консоли.
     static void Clear();
 

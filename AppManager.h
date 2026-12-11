@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+#include "Explosion.h"
 #include "Line.h"
 #include "Params.h"
 #include "RandomGenerator.h"
@@ -39,7 +40,7 @@ private:
     void PrintHelp() const;
 
     // Главный цикл анимации.
-    void RunAnimation();
+    bool RunAnimation();
 
     // Создаёт новую линию с выбранной строкой и цветом.
     std::unique_ptr<Line> CreateLine();
@@ -47,11 +48,8 @@ private:
     // Формирует случайные моменты запуска линий на одну секунду.
     void CreateSpawnSchedule();
 
-    // Запускает линии, время которых уже наступило.
-    bool SpawnDueLines(std::chrono::steady_clock::time_point now);
-
-    // Ожидает следующего шага анимации.
-    bool WaitForNextStep(std::chrono::steady_clock::time_point& nextTick);
+    // Ожидает ближайшего события, проверяя запрос выхода.
+    bool WaitUntil(std::chrono::steady_clock::time_point deadline);
 
     // Проверяет и распаковывает целое число с диапазоном.
     static bool TryParseInt(std::string_view text, int min, int max, int& value, std::string& error);
@@ -61,7 +59,17 @@ private:
 
     AppParams m_params;
     RandomGenerator m_rng;
-    std::vector<std::unique_ptr<Line>> m_lines;
+    struct ActiveLine {
+        std::unique_ptr<Line> line;
+        std::chrono::steady_clock::time_point nextStep;
+    };
+    struct ActiveExplosion {
+        std::unique_ptr<Explosion> explosion;
+        std::chrono::steady_clock::time_point nextStep;
+    };
+
+    std::vector<ActiveLine> m_lines;
+    std::vector<ActiveExplosion> m_explosions;
     std::vector<int> m_spawnOffsets;
     std::size_t m_nextSpawnIndex = 0;
     std::chrono::steady_clock::time_point m_cycleStart;
