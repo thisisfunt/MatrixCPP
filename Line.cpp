@@ -26,7 +26,7 @@ std::optional<ExplosionOrigin> Line::Crawl(int explosionProbability) {
     if (m_step < m_fieldWidth) {
         const short column = static_cast<short>(m_step);
         const char value = static_cast<char>(m_rng.Next(static_cast<int>('!'), static_cast<int>('~')));
-        m_symbols.emplace_back(value, column, RowForColumn(column), m_color);
+        m_symbols.push_back(Symbol(value, column, RowForColumn(column), m_color));
     }
     if (m_symbols.size() > static_cast<std::size_t>(m_length) ||
         (m_step >= m_fieldWidth && !m_symbols.empty())) {

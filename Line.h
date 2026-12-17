@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include <deque>
 #include <optional>
 
 #include "Figure.h"
+#include "LinkedList.h"
 #include "RandomGenerator.h"
 #include "Symbol.h"
 
@@ -34,5 +34,5 @@ private:
     ConsoleColor m_color;
     int m_step;
     RandomGenerator& m_rng;
-    std::deque<Symbol> m_symbols;
+    LinkedList<Symbol> m_symbols;
 };

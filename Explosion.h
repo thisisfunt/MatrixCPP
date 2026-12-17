@@ -1,7 +1,6 @@
 #pragma once
 
-#include <vector>
-
+#include "ArrayList.h"
 #include "Figure.h"
 #include "Line.h"
 #include "RandomGenerator.h"
@@ -26,5 +25,5 @@ private:
     int m_maxRadius;
     bool m_finished;
     RandomGenerator& m_rng;
-    std::vector<Symbol> m_symbols;
+    ArrayList<Symbol> m_symbols;
 };

@@ -4,10 +4,10 @@
 
 #include <atomic>
 
+#include "ArrayList.h"
 #include "Params.h"
 #include <iostream>
 #include <string>
-#include <vector>
 
 #include <conio.h>
 #include <windows.h>
@@ -18,7 +18,7 @@ HANDLE g_outputHandle = INVALID_HANDLE_VALUE;
 short g_windowOffsetX = 0;
 short g_windowOffsetY = 0;
 ConsoleSize g_frameSize{0, 0};
-std::vector<CHAR_INFO> g_frame;
+ArrayList<CHAR_INFO> g_frame;
 bool g_buildingFrame = false;
 WORD g_currentAttribute = static_cast<WORD>((static_cast<WORD>(ConsoleColor::Black) << 4) |
                                             static_cast<WORD>(ConsoleColor::LightGray));
@@ -179,7 +179,12 @@ void Console::BeginFrame(const ConsoleSize& size) {
     CHAR_INFO blank{};
     blank.Char.AsciiChar = ' ';
     blank.Attributes = static_cast<WORD>(ConsoleColor::LightGray);
-    g_frame.assign(static_cast<std::size_t>(size.width) * size.height, blank);
+    const std::size_t cells = static_cast<std::size_t>(size.width) * size.height;
+    g_frame.clear();
+    g_frame.reserve(cells);
+    for (std::size_t i = 0; i < cells; ++i) {
+        g_frame.push_back(blank);
+    }
     g_buildingFrame = true;
 }
 

@@ -6,9 +6,10 @@
 #include <memory>
 #include <string>
 #include <string_view>
-#include <vector>
 
+#include "ArrayList.h"
 #include "Explosion.h"
+#include "LinkedList.h"
 #include "Line.h"
 #include "Params.h"
 #include "RandomGenerator.h"
@@ -68,9 +69,9 @@ private:
         std::chrono::steady_clock::time_point nextStep;
     };
 
-    std::vector<ActiveLine> m_lines;
-    std::vector<ActiveExplosion> m_explosions;
-    std::vector<int> m_spawnOffsets;
+    LinkedList<ActiveLine> m_lines;
+    LinkedList<ActiveExplosion> m_explosions;
+    ArrayList<int> m_spawnOffsets;
     std::size_t m_nextSpawnIndex = 0;
     std::chrono::steady_clock::time_point m_cycleStart;
 };

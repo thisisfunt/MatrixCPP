@@ -60,7 +60,7 @@ void Explosion::CreateStage() {
             }
             const char value = static_cast<char>(m_rng.Next(static_cast<int>('!'), static_cast<int>('~')));
             const auto color = static_cast<ConsoleColor>(m_rng.Next(1, 15));
-            m_symbols.emplace_back(value, static_cast<short>(column), static_cast<short>(row), color);
+            m_symbols.push_back(Symbol(value, static_cast<short>(column), static_cast<short>(row), color));
         }
     }
 }
